@@ -8,7 +8,7 @@ import {
   whenText, agendaList, meetingHasContent, meetingDone, membersOf, attendText,
   defaultRulesText, defaultOrder, defaultAgenda, defaultMemo, qLabel, isFirstOfYear, yearDocAt,
   buildCommitteeDoc, buildOneMeetingDoc, toHwpxBlocks,
-  meetingsOf, yearsOf, applyPicks, DEFAULT_PICKS,
+  meetingsOf, yearsOf, applyPicks, DEFAULT_PICKS, minutesKey, minutesStale,
 } from '../lib/committeeDoc';
 import Block from './NewBlocks';
 import PrintSheet from './PrintSheet';
@@ -157,7 +157,7 @@ export default function CommitteeWizard({ onBack }) {
       ...(meeting.discussion && meeting.minutesFeedback
         ? { previous: `[회의순서]\n${meeting.order}\n\n[토의 및 의결사항]\n${meeting.discussion}`, feedback: meeting.minutesFeedback } : {}),
     });
-    if (j?.result) upd({ order: j.result.order || defaultOrder(meeting), discussion: j.result.discussion || '', minutesFeedback: '' });
+    if (j?.result) upd({ order: j.result.order || defaultOrder(meeting), discussion: j.result.discussion || '', minutesFeedback: '', minutesBasis: minutesKey(meeting) });
   }
 
   async function makeResult() {
@@ -505,6 +505,22 @@ export default function CommitteeWizard({ onBack }) {
               </button>
               {err && <p className="error">⚠️ {err}</p>}
 
+              {minutesStale(meeting) && (
+                <div className="stale-warn">
+                  <b>⚠️ 회의록을 만든 뒤에 안건이나 메모가 바뀌었어요.</b><br />
+                  아래 회의록에는 아직 예전 내용이 들어 있습니다. 바뀐 내용을 넣으려면 다시 정리해 주세요.
+                  <span className="stale-sub">(다시 정리하면 아래 「토의 및 의결사항」 칸에 직접 고치신 글도 새 글로 바뀝니다)</span>
+                  <div className="stale-btns">
+                    <button className="primary" onClick={makeMinutes} disabled={busy}>
+                      {busy ? 'AI가 정리 중입니다…' : '🔁 바뀐 안건·메모로 회의록 다시 정리하기'}
+                    </button>
+                    <button className="ghost sm" onClick={() => upd({ minutesBasis: minutesKey(meeting) })} disabled={busy}>
+                      직접 고쳤어요 · 이대로 둘게요
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {meeting.discussion && (
                 <>
                   <div className="wiz-result">
@@ -548,6 +564,16 @@ export default function CommitteeWizard({ onBack }) {
               {err && <p className="error">⚠️ {err}</p>}
               {!!(meeting.resultItems || []).length && (
                 <>
+                  <div className={minutesStale(meeting) ? 'stale-warn' : 'stale-note'}>
+                    {minutesStale(meeting)
+                      ? <><b>⚠️ 회의록에는 아직 예전 안건·메모가 들어 있어요.</b><br /></>
+                      : null}
+                    여기서 고친 글은 <b>회의결과 안내문</b>에만 들어갑니다.
+                    회의록도 바꾸려면 회의록 화면에서 고쳐 주세요.
+                    <div className="stale-btns">
+                      <button className="ghost sm" onClick={() => goStep('minutes')}>📝 회의록 고치러 가기</button>
+                    </div>
+                  </div>
                   <div className="wiz-result">
                     <div className="wiz-result-top">머리말 <span>✏️ 직접 고쳐도 됩니다</span></div>
                     <textarea rows={3} value={meeting.resultIntro} onChange={(e) => upd({ resultIntro: e.target.value })} />

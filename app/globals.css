@@ -344,6 +344,12 @@ button.linkish {
 }
 .wiz-result textarea { width: 100%; border: none; padding: 14px; font-family: inherit; font-size: 14.5px; line-height: 1.85; resize: vertical; }
 .wiz-result textarea:focus { outline: none; }
+/* 회의록이 바뀐 안건·메모를 아직 못 담았을 때 */
+.stale-warn, .stale-note { margin: 14px 0 6px; padding: 12px 14px; border-radius: 10px; font-size: 14px; line-height: 1.75; }
+.stale-warn { background: #fff6e0; border: 2px solid #f0b44c; color: #6b4a08; }
+.stale-note { background: #f4f9fd; border: 1px solid #cfe0ee; color: #34515f; }
+.stale-sub { display: block; font-size: 12.5px; color: #8a6a2a; margin-top: 2px; }
+.stale-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 .wiz-saves { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
 /* 마지막 단계에서 목차(서류 목록)로 크게 돌아가는 버튼 */
 .next-doc {
