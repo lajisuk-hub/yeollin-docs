@@ -7,7 +7,7 @@
 //   3. 조사 내용 올리기 (ZIP으로 묶어서도 가능)
 //   4. 분석한 결과 정리 (항목별 점수 + 그래프)
 //   5. 전체 문서 확인·수정·저장
-// 조사는 연 1회이므로 지난해(2025년) 자료를 정리한다.
+// 조사는 연 1회이므로 지난해(2026년) 자료를 정리한다. (2027년 기준 견본 — 예전엔 2025년)
 
 import { useState, useEffect, useRef } from 'react';
 import { saveForm, loadForm, clearForm, setDocState } from '../lib/store';
@@ -20,6 +20,7 @@ import {
 } from '../lib/surveyTidyDoc';
 import Block from './NewBlocks';
 import PrintSheet from './PrintSheet';
+import { yearOptions } from '../lib/years';
 
 const KEY = 'survey-tidy';
 const DOC_ID = 'survey-tidy';
@@ -356,7 +357,7 @@ export default function SurveyTidy({ onBack }) {
             <div className="field">
               <label>조사한 해</label>
               <select value={year} onChange={(e) => upd({ year: e.target.value })}>
-                {['2024', '2025', '2026'].map((y) => <option key={y} value={y}>{y}년</option>)}
+                {yearOptions(['2025', '2026', '2027'], year).map((y) => <option key={y} value={y}>{y}년</option>)}
               </select>
             </div>
           </div>

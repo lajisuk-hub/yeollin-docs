@@ -180,7 +180,7 @@ export default function AllDocs({ onBack, onOpenDoc }) {
         <div className="field">
           <label>더 넣을 일정이 있으면 한 줄에 하나씩 적어주세요 (선택)</label>
           <textarea rows={3} value={all.extra} onChange={(e) => upd({ extra: e.target.value })}
-            placeholder={'구분 | 내용 | 시기 | 비고  순서로 적어주세요\n예) 개방성 | 부모 공용 공간 새단장 | 2026년 4월 | 1층 현관'} />
+            placeholder={'구분 | 내용 | 시기 | 비고  순서로 적어주세요\n예) 개방성 | 부모 공용 공간 새단장 | 2027년 4월 | 1층 현관'} />
         </div>
       </div>
 

@@ -349,7 +349,7 @@ export default function LinkWizard({ onBack }) {
                 <div className="link-row" key={p.i}>
                   <div className="link-no">{p.i + 1}회</div>
                   <div className="link-fields">
-                    <input type="text" value={p.month} placeholder="시기 (예: 2026년 5월)"
+                    <input type="text" value={p.month} placeholder="시기 (예: 2027년 5월)"
                       onChange={(e) => setData((d) => ({ ...d, plan: d.plan.map((x) => (x.i === p.i ? { ...x, month: e.target.value } : x)) }))} />
                     <input type="text" value={p.title} placeholder="활동명"
                       onChange={(e) => setData((d) => ({ ...d, plan: d.plan.map((x) => (x.i === p.i ? { ...x, title: e.target.value } : x)) }))} />

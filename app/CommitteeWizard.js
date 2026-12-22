@@ -8,7 +8,7 @@ import {
   whenText, agendaList, meetingHasContent, meetingDone, membersOf, attendText,
   defaultRulesText, defaultOrder, defaultAgenda, defaultMemo, qLabel, isFirstOfYear, yearDocAt,
   buildCommitteeDoc, buildOneMeetingDoc, toHwpxBlocks,
-  meetingsOf, yearsOf, applyPicks, DEFAULT_PICKS, minutesKey, minutesStale,
+  meetingsOf, yearsOf, applyPicks, DEFAULT_PICKS, savedPicks, minutesKey, minutesStale,
 } from '../lib/committeeDoc';
 import Block from './NewBlocks';
 import PrintSheet from './PrintSheet';
@@ -54,7 +54,8 @@ export default function CommitteeWizard({ onBack }) {
       if (!alive) return;
       setBasic(b || {});
       if (saved?.meetings) {
-        setData({ ...emptyData(), ...saved });
+        // picks가 없는 예전 저장분은 그때 기본값(25년 4분기~26년 3분기)으로 — 새 기본값(27년 기준)으로 옮겨 가지 않게
+        setData({ ...emptyData(), ...saved, picks: savedPicks(saved) });
         if (saved.view) setView(saved.view);
       } else {
         setData({ ...emptyData(), members: initMembers(b, yearsOf({ picks: DEFAULT_PICKS })) });

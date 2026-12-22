@@ -1,13 +1,15 @@
 'use client';
 
-// 정리할 분기 고르기 — 기관마다 정리 기간이 달라(25년 3·4분기 ~ 26년 1·2분기 등)
+// 정리할 분기 고르기 — 기관마다 정리 기간이 달라(26년 3·4분기 ~ 27년 1·2분기 등)
 // 임의로 정하지 않고 원장님이 직접 고른다. (2026-08-19 추가)
-import { QUARTER_OPTIONS, DEFAULT_PICKS, sortPicks, makeMeetings } from '../lib/committeeDoc';
+// 2027년 기준 견본(2026-12-22): 버튼은 26년 3분기 ~ 27년 4분기. 예전에 25년 분기를 골라 둔 원은 그 버튼도 함께 보인다.
+import { pickerOptions, DEFAULT_PICKS, sortPicks, makeMeetings } from '../lib/committeeDoc';
 
 export default function QuarterPicker({ picks, onChange, lead }) {
   const cur = sortPicks(picks);
   const list = makeMeetings(cur);
-  const years = Array.from(new Set(QUARTER_OPTIONS.map((x) => x.year)));
+  const options = pickerOptions(cur);
+  const years = Array.from(new Set(options.map((x) => x.year)));
 
   const toggle = (k) => {
     if (cur.includes(k)) {
@@ -31,7 +33,7 @@ export default function QuarterPicker({ picks, onChange, lead }) {
           <div className="qp-year" key={y}>
             <b>{y}년</b>
             <div className="qp-row">
-              {QUARTER_OPTIONS.filter((o) => o.year === y).map((o) => {
+              {options.filter((o) => o.year === y).map((o) => {
                 const n = cur.indexOf(o.key);
                 return (
                   <button type="button" key={o.key} className={`qp-btn ${n >= 0 ? 'on' : ''}`} onClick={() => toggle(o.key)}>
@@ -57,7 +59,7 @@ export default function QuarterPicker({ picks, onChange, lead }) {
         </p>
       )}
       <button type="button" className="ghost sm" onClick={() => onChange([...DEFAULT_PICKS])}>
-        최근 1년(25년 4분기 ~ 26년 3분기)으로 되돌리기
+        최근 1년(26년 4분기 ~ 27년 3분기)으로 되돌리기
       </button>
     </div>
   );

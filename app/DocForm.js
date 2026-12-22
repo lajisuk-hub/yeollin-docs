@@ -389,7 +389,7 @@ export default function DocForm({ doc, onBack, onNextDoc }) {
                 <input
                   type="month"
                   value={/^\d{4}-\d{2}$/.test(val) ? val : ''}
-                  min="2024-01" max="2027-12"
+                  min="2024-01" max="2028-12"
                   onChange={(e) => set(f.key, e.target.value)}
                 />
                 {monthText(val)

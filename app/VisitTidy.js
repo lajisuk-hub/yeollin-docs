@@ -17,6 +17,7 @@ import {
 } from '../lib/visitTidyDoc';
 import Block from './NewBlocks';
 import PrintSheet from './PrintSheet';
+import { yearOptions } from '../lib/years';
 
 const KEY = 'visit-tidy';
 const DOC_ID = 'visit-tidy';
@@ -230,7 +231,7 @@ export default function VisitTidy({ onBack }) {
             <div className="field">
               <label>연도</label>
               <select value={year} onChange={(e) => upd({ year: e.target.value })}>
-                {['2025', '2026'].map((y) => <option key={y} value={y}>{y}년도</option>)}
+                {yearOptions(['2026', '2027'], year).map((y) => <option key={y} value={y}>{y}년도</option>)}
               </select>
             </div>
           </div>

@@ -2,9 +2,10 @@
 
 // 운영위원회 "기존 서류 정리" — 원장님이 가진 파일을 올려 한 흐름으로 정리한다.
 // 원장님이 정한 순서:
-//   1차(2025년 4분기) → 2차(2026년 1분기) → 3차(2026년 2분기) → 4차(2026년 3분기) → 전체 문서
+//   1차(2026년 4분기) → 2차(2027년 1분기) → 3차(2027년 2분기) → 4차(2027년 3분기) → 전체 문서
+//   (2027년 기준 견본 — 2026-12-22에 한 해 앞으로 옮김. 예전 저장분은 고른 분기 그대로 열린다)
 // 차수마다: 자료 올리기 → AI 분석 → 확인·수정 → 차수 정리본
-// 회칙과 운영위원 명단은 연도별로 한 번만 (1차·2026년은 2차) 올리면 되고, 전체 문서도 그렇게 묶인다.
+// 회칙과 운영위원 명단은 연도별로 한 번만 (1차·2027년은 2차) 올리면 되고, 전체 문서도 그렇게 묶인다.
 // 회의 사진은 넣지 않는다.
 
 import { useState, useEffect, useRef } from 'react';
@@ -15,7 +16,7 @@ import {
   whenText, agendaList, meetingHasContent, meetingDone, membersOf, attendText,
   defaultRulesText, defaultOrder, qLabel, isFirstOfYear, yearDocAt, normalizeRules,
   buildCommitteeDoc, buildOneMeetingDoc, toHwpxBlocks,
-  meetingsOf, yearsOf, applyPicks, makeMeetings, DEFAULT_PICKS,
+  meetingsOf, yearsOf, applyPicks, makeMeetings, DEFAULT_PICKS, savedPicks,
 } from '../lib/committeeDoc';
 import Block from './NewBlocks';
 import PrintSheet from './PrintSheet';
@@ -54,8 +55,8 @@ const initMembers = (basic, years) => {
 
 const freshData = () => ({
   ...emptyData(),
-  rulesSrc: { 2025: '', 2026: '' },
-  rulesFile: { 2025: '', 2026: '' },
+  rulesSrc: {},   // 연도별 — { '2027': '…' } (빈 해는 비워 둠)
+  rulesFile: {},
   meetings: MEETINGS.map(() => freshMeeting()),
 });
 
@@ -89,7 +90,9 @@ export default function CommitteeTidy({ onBack }) {
         setData({
           ...freshData(),
           ...saved,
-          meetings: makeMeetings(saved.picks).map((_, i) => ({ ...freshMeeting(), ...(saved.meetings[i] || {}) })),
+          // picks가 없는 예전 저장분은 그때 기본값(25년 4분기~26년 3분기)으로 — 새 기본값(27년 기준)으로 옮겨 가지 않게
+          picks: savedPicks(saved),
+          meetings: makeMeetings(savedPicks(saved)).map((_, i) => ({ ...freshMeeting(), ...(saved.meetings[i] || {}) })),
         });
         if (saved.view) setView(saved.view);
         if (saved.done) setDone(true);

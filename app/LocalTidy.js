@@ -14,6 +14,7 @@ import {
 } from '../lib/localTidyDoc';
 import Block from './NewBlocks';
 import PrintSheet from './PrintSheet';
+import { yearOptions } from '../lib/years';
 
 const MAX_IMGS = 4;
 
@@ -223,7 +224,7 @@ export default function LocalTidy({ onBack, onNextArea, storeKey = 'local-tidy',
           <div className="field">
             <label>연도</label>
             <select value={year} onChange={(e) => upd({ year: e.target.value })}>
-              {['2025', '2026'].map((y) => <option key={y} value={y}>{y}년도</option>)}
+              {yearOptions(['2026', '2027'], year).map((y) => <option key={y} value={y}>{y}년도</option>)}
             </select>
           </div>
         </div>
@@ -295,7 +296,7 @@ export default function LocalTidy({ onBack, onNextArea, storeKey = 'local-tidy',
               <div className="wiz-3col">
                 <div className="field">
                   <label>일시</label>
-                  <input type="text" value={x.when} placeholder="예) 2026. 3. 12." onChange={(e) => updItem(i, { when: e.target.value })} />
+                  <input type="text" value={x.when} placeholder="예) 2027. 3. 12." onChange={(e) => updItem(i, { when: e.target.value })} />
                 </div>
                 <div className="field">
                   <label>주관 · 장소</label>

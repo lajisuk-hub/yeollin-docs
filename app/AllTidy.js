@@ -8,6 +8,7 @@ import { saveForm, loadForm, getDocStates } from '../lib/store';
 import { SECTIONS, STORE_KEYS, emptyAll, buildAllTidyDoc, toHwpxBlocks } from '../lib/allTidyDoc';
 import Block from './NewBlocks';
 import PrintSheet from './PrintSheet';
+import { yearOptions } from '../lib/years';
 
 const KEY = 'all-tidy';
 
@@ -110,7 +111,7 @@ export default function AllTidy({ onBack, onOpenDoc }) {
           <div className="field">
             <label>연도</label>
             <select value={year} onChange={(e) => upd({ year: e.target.value })}>
-              {['2025', '2026'].map((y) => <option key={y} value={y}>{y}년</option>)}
+              {yearOptions(['2026', '2027'], year).map((y) => <option key={y} value={y}>{y}년</option>)}
             </select>
           </div>
         </div>
