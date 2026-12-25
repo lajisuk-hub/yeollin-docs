@@ -11,6 +11,7 @@ import {
   normalizePhone, validPhone, normalizeName,
 } from '../lib/sync';
 import { countForms } from '../lib/store';
+import { takePass, readPass } from '../lib/memberPass';
 
 export default function Boot({ children }) {
   const [phase, setPhase] = useState('loading'); // loading | login | pulling | ready
@@ -21,8 +22,9 @@ export default function Boot({ children }) {
   const [notice, setNotice] = useState('');
 
   useEffect(() => {
+    const pass = takePass(); // 영아전문가 회원 사이트에서 「열린」을 눌러 들어온 입장권
     const me = getMe();
-    if (me) {
+    if (me) { // 이미 연결된 브라우저는 그 번호 그대로 (다른 번호의 자료와 섞이지 않게)
       setPhase('pulling');
       pullRemote().then((r) => {
         if (!r.ok && r.code === 'name') {
@@ -37,9 +39,22 @@ export default function Boot({ children }) {
       });
       return;
     }
-    if (loginSkipped()) { setPhase('ready'); return; }
-    countForms().then(setLocalCount);
-    setPhase('login');
+    const ask = () => {
+      if (loginSkipped()) { setPhase('ready'); return; }
+      countForms().then(setLocalCount);
+      setPhase('login');
+    };
+    if (!pass) { ask(); return; }
+    setPhase('pulling');
+    readPass(pass).then((w) => {
+      if (!w) { ask(); return; }
+      const p = normalizePhone(w.phone);
+      const n = normalizeName(w.name);
+      // 휴대폰 번호가 아닌 계정(스텝 등)은 이 브라우저에만 저장하며 바로 시작한다
+      if (!validPhone(p) || n.length < 2) { skipLoginThisVisit(); setPhase('ready'); return; }
+      return connect(p, n);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const submit = async (e) => {
@@ -48,12 +63,18 @@ export default function Boot({ children }) {
     const n = normalizeName(name);
     if (!validPhone(p)) { setErr('휴대폰 번호를 숫자만 11자리로 넣어 주세요. 예) 01012345678'); return; }
     if (n.length < 2) { setErr('이름을 두 글자 이상 넣어 주세요.'); return; }
+    await connect(p, n);
+  };
+
+  // 번호·이름으로 연결 — 손으로 넣은 경우와 회원 입장권이 함께 쓴다
+  const connect = async (p, n) => {
     setErr('');
     setMe({ phone: p, name: n });
     setPhase('pulling');
     const r = await pullRemote();
     if (!r.ok) {
       clearMe();
+      setPhone(p); setName(r.code === 'name' ? '' : n);
       setErr(r.code === 'name'
         ? '이 전화번호는 다른 이름으로 등록되어 있어요. 처음 연결할 때 쓴 이름을 그대로 넣어 주세요.'
         : '지금은 서버에 연결할 수 없어요. 인터넷 상태를 확인하고 다시 눌러 주세요. (나중에 하기를 누르면 이 브라우저에만 저장하며 쓸 수 있어요)');
